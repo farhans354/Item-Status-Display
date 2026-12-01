@@ -19,8 +19,6 @@ Adds cooldown text and timers on items and objects, Wickerbottom's bookcase time
 ## Installation
 
 1. Download https://github.com/farhans354/Item-Status-Display/releases/latest/download/item-status-display.zip from the latest release.
-)* from the latest release.
- from this repository.
 2. Extract it, then copy the `item-status-display` folder into your game's `asset/databundles/scripts.zip/scripts/mods` folder.
 3. *(On Mobile)* Inside the `mods` folder, open `mods.lua` and add `"item-status-display",` on a new line right below `local bundled_mods = {` (or below any other listed mod names).
 4. Open the Mods menu in the game and enable **Item Status Display**.
