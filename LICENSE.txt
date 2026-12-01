@@ -1,0 +1,17 @@
+Item Status Display
+Copyright (c) 2026 farhans354. All rights reserved.
+
+You MAY:
+- Download and use this mod for your own personal use.
+- Read the source code for learning purposes.
+
+You may NOT, without my written permission:
+- Re-upload, mirror, or redistribute this mod or any part of it
+  (including to Steam Workshop or any other platform).
+- Publish modified versions of this mod.
+- Claim this mod or its assets (including the mod icon) as your own work.
+
+To request permission, open an issue in this repository or visit my profile: https://github.com/farhans354
+
+This mod is provided "as is" without any warranty. The author is not liable
+for any damage arising from the use of this mod.
