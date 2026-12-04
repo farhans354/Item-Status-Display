@@ -1,6 +1,6 @@
 # Item Status Display
 
-<p align="center"><img src="modicon.png" width="160" alt="Item Status Display icon"></p>
+<p align="center"><img src="modicon.png" width="140" alt="Item Status Display icon"></p>
 
 A client-side mod that shows item statuses directly on item slots, so they can be seen at a glance without clicking or hovering.
 
