@@ -113,16 +113,14 @@ pointsscale = math.floor(pointsscale)
 if pointsscale < 1 then pointsscale = 1 end
 if pointsscale > 8 then pointsscale = 8 end
 pointsscale = 0.3 + pointsscale * 0.1
--- Tampilan item berbasis waktu / bahan bakar (lampu, payung, topi, amulet bahan bakar, dll) di mode Points:
--- 1 = durasi/waktu (mis. 7m48s, 4.5d), 2 = persen. Kalau opsinya belum ada di modinfo, otomatis 1.
 -- Widget info di atas slot equip (satu tabel supaya tidak memakan jatah variabel lokal file).
 --   show    : 0 = mati, 1 = tangan + badan + kepala, 2 = tangan saja, 3 = badan + kepala saja (default 1)
 --   colour  : 1 = ikut warna durability, 2 = putih (default 2)
 --   light   : mode Bar, sumber cahaya/item berbasis waktu: 1 = waktu, 2 = persen (default 1)
 --   gear    : mode Bar, item tangan/badan/kepala: 1 = persen, 2 = points (default 1)
 --   size    : 1 = kecil, 2 = sedang, 3 = besar (default 2)
---   opacity : keburaman latar: 1 = rendah, 2 = sedang, 3 = tinggi (default 2)
---   theme   : warna latar: 1 = abu-abu, 2 = biru petrol, 3 = perunggu, 4 = ungu keabuan (default 1)
+--   opacity : keburaman plat: 1 = 60%, 2 = 80%, 3 = 100% (default 3)
+--   theme   : warna plat tab (tint di atas plat abu-abu): 1 = Grey, 2 = Teal (biru petrol), 3 = Brown (perunggu), 4 = Purple (ungu keabuan) (default 2 = Teal)
 local WDC = {
     show = GMCD("WidgetShow"),
     colour = GMCD("WidgetColour"),
@@ -196,7 +194,7 @@ local midid = ColourId("MidColour", 0, true)
 local lowid = ColourId("LowColour", 1, false)
 
 -- Kecerahan warna durability (persen 30-100, 100 = warna asli paling cerah). Berlaku untuk Percent,
--- Points dan Bar. Nilai di luar jangkauan / belum ada di config lama dianggap 100.
+-- Points dan Bar. Menu menawarkan 30-100; kode menerima 10-100, di luar itu (atau belum ada di config lama) dianggap 100.
 local brightness = GMCD("ColourBrightness")
 if type(brightness) ~= "number" then
     brightness = 100
@@ -210,6 +208,7 @@ brightness = brightness / 100
 Assets = {
     Asset("ATLAS", "images/cp_bar.xml"),
     Asset("IMAGE", "images/cp_bar.tex"),
+    -- cp_tab: plat tab widget equip (plat angka bawaan game, versi abu-abu netral, 9 bagian, diwarnai lewat tint tema)
     Asset("ATLAS", "images/cp_tab.xml"),
     Asset("IMAGE", "images/cp_tab.tex"),
     Asset("ATLAS", "images/cp_pill.xml"),
@@ -295,7 +294,7 @@ do
 end
 
 -- Log diagnostik (sekali per sesi) untuk membantu melacak masalah di client_log.txt.
-WDC.ilog("[Item Status Display] v1.0.0 dimuat: mode=" .. displaymode .. " presisi=" .. precision .. " posisi=" .. position .. " warna=" .. colourmode)
+WDC.ilog("[Item Status Display] v1.0.1 dimuat: mode=" .. displaymode .. " presisi=" .. precision .. " posisi=" .. position .. " warna=" .. colourmode)
 
 --Thanks hornet!
 local ItemTile = require('widgets/itemtile')
@@ -509,7 +508,7 @@ end
 ------------------------------------------------------------------
 -- Durability bar
 --
--- Semua bagian digambar dari satu tekstur putih polos (images/cp_bar) yang diwarnai lewat kode:
+-- Semua bagian digambar dari tekstur putih polos (images/cp_bar; bentuk Rounded / Square memakai cp_pill / cp_sq) yang diwarnai lewat kode:
 --   1. bingkai     : coklat sangat gelap (atau hitam), seperti bingkai slot inventory
 --   2. alur (track): coklat gelap (atau hitam), bagian bar yang kosong
 --   3. isi         : warna sesuai durability, di sisi dalam alur
@@ -1881,9 +1880,9 @@ end
 ------------------------------------------------------------------
 -- Widget info di atas slot equip (tangan / badan / kepala)
 --
--- "Tab" kecil yang menempel di tepi atas slot, selebar slot, bergaya coklat hangat seperti bingkai hotbar:
--- sudut atas melengkung, garis tepi dibuat menyatu dengan isi, isi dua tingkat yang sangat halus, teks dengan
--- bayangan. Disusun dari gambar putih (white.tex) yang diwarnai; tidak ada aset baru.
+-- "Tab" kecil yang menempel di tepi atas slot, selebar slot, dengan bingkai yang sama seperti plat angka
+-- bawaan game (gauge_frame dari hud_redux). Plat diambil dari aset game, dibuat abu-abu netral, lalu dipecah
+-- jadi 9 bagian (images/cp_tab.tex + cp_tab.xml) dan diwarnai lewat tint tema; teks diberi bayangan.
 --
 -- Isi (info KEBALIKAN dari yang sudah tampil di slot):
 --   Percent : angka points (alat, senjata, armor, pakaian, topi) / sisa waktu (lampu dan item berbasis waktu)
@@ -1905,15 +1904,15 @@ if WDC.show ~= 0 then
 end
 
 WD.K = {
-    w = 66,             -- lebar tab (disesuaikan dengan kotak biru slot)
-    gap = -1.5,            -- jarak tab ke tepi atas slot (0 = menempel, negatif = menimpa bingkai slot)
+    w = 66.6,             -- lebar tab (disesuaikan dengan kotak biru slot)
+    gap = -0.6,            -- jarak tab ke tepi atas slot (0 = menempel, negatif = menimpa bingkai slot, positif = naik)
 }
--- Profil sudut atas (inset dari tepi kiri/kanan untuk baris ke-1, 2, 3 dari atas) -> lengkungan halus.
+-- (TIDAK DIPAKAI lagi, sisa tab lama yang digambar dari gambar putih) Profil sudut atas (inset dari tepi kiri/kanan untuk baris ke-1, 2, 3 dari atas).
 WD.CORNER = { 4, 2, 1 }
 WD.SIZES = { { h = 23, text = 18 }, { h = 30, text = 24 }, { h = 35, text = 28 } }
-WD.FILL_ALPHA = { 0.55, 0.78, 0.94 }
-WD.THEMES = { { 1, 1, 1 }, { 0.45, 0.82, 0.95 }, { 0.88, 0.76, 0.45 }, { 0.92, 0.70, 1 } }  -- 1 abu-abu, 2 biru petrol, 3 perunggu, 4 ungu keabuan
--- Warna dibuat berdekatan supaya garis tepi menyatu dengan isi (tidak ada garis hitam atau terang yang tajam).
+WD.FILL_ALPHA = { 0.54, 0.74, 0.94 }
+WD.THEMES = { { 1, 1, 1 }, { 0.45, 0.82, 0.95 }, { 0.88, 0.76, 0.45 }, { 0.92, 0.70, 1 } }  -- tint untuk plat abu-abu: 1 Grey (polos), 2 Teal, 3 Brown, 4 Purple
+-- (TIDAK DIPAKAI lagi: BORDER, HILITE, FILL_TOP, FILL_BOT adalah sisa tab lama; warna plat sekarang dari cp_tab + tint tema.)
 WD.BORDER = { 0.27, 0.20, 0.13 }
 WD.HILITE = { 0.30, 0.23, 0.15 }
 WD.FILL_TOP = { 0.22, 0.165, 0.105 }
@@ -1951,6 +1950,7 @@ function WD.Allowed(slot)
     return not ishand
 end
 
+-- Satu bagian plat tab (tl, tm, tr, ml, mm, mr, bl, bm, br) dari atlas images/cp_tab.xml.
 local function MakeTabPart(root, name)
     local ok, img = pcall(Image, "images/cp_tab.xml", name)
     if not ok or img == nil then
@@ -1976,9 +1976,15 @@ function WD.Ensure(self)
         root:SetPosition(0, TILE_HALF + K.gap, 0)   -- titik asal = tengah bawah tab
 
         local w, h = K.w, sz.h
-        local c = math.floor(h * 0.2)              -- ukuran sudut bingkai (makin kecil = bingkai makin tipis)
-        local xs = { -w / 2, -w / 2 + c, w / 2 - c, w / 2 }
-        local ys = { 0, c, h - c, h }
+        -- plat selebar dan setinggi tab (w x h); tebal bingkai mengikuti proporsi plat bawaan game (111 x 132 px,
+        -- sudut 16 x 14 px). K.tab_dw / K.tab_dh (opsional) menambah lebar / tinggi plat.
+        local pw = w + (K.tab_dw or 0)
+        local ph = h + (K.tab_dh or 0)
+        local cx = 16 * (w + 4) / 111
+        local cy = 14 * (h + 8) / 132
+        local y0 = h / 2 - ph / 2
+        local xs = { -pw / 2, -pw / 2 + cx, pw / 2 - cx, pw / 2 }
+        local ys = { y0, y0 + cy, y0 + ph - cy, y0 + ph }
         local rows = { "b", "m", "t" }
         local cols = { "l", "m", "r" }
         local parts = {}
@@ -2023,7 +2029,7 @@ function WD.Ensure(self)
     return wd
 end
 
--- Warnai semua bagian sesuai keadaan sekarang (fade masuk, opsi keburaman).
+-- Warnai semua bagian plat sesuai keadaan sekarang (tint tema, fade masuk, opsi keburaman).
 function WD.Paint(wd)
     local k = wd.fade
     local a = math.min(1, WD.FILL_ALPHA[WDC.opacity] + 0.06) * k
@@ -2522,7 +2528,7 @@ end
 --   * Percent : teks persen di pojok kanan atas, ukuran level 2
 --   * Bar     : bar mengikuti Bar Position dan Bar Thickness di menu (tidak diubah)
 --   * Points  : "sekarang/maksimum" (mis. 4/5) di pojok kanan atas, ukuran level 3
---   * Hitung mundur sampai penuh : tengah bawah ikon (opsi "Bookstation Timer": Off / Minutes & Seconds / Days)
+--   * Hitung mundur sampai penuh : tengah bawah ikon (opsi "Bookcase Timer": Off / Min:Sec / Days)
 -- Aturan game (tuning.lua / bookstation.lua): tiap BOOKSTATION_RESTORE_TIME (30 detik) tiap buku mendapat
 -- BOOKSTATION_RESTORE_AMOUNT (1% dari maksimum), dua kali lipat (BOOKSTATION_WICKER_BONUS) bila ada pemain bertag
 -- "bookbuilder" (Wickerbottom) dalam BOOKSTATION_BONUS_RANGE (12 unit).
@@ -3242,9 +3248,9 @@ end
 --     spoiled 20-0%. Persen dari game dibulatkan ke 1/62 di client, jadi persen DIKOREKSI tag
 --     sebelum dipakai untuk warna, level, angka persen dan waktu.
 --   * Tema = daftar segmen warna per wilayah. Colour Gradient On: segmen dicampur mulus; Off: satu warna rata per wilayah.
---   * Fill Style: 1 = Full Slot, 2 = Bar (menyusut, permukaan bergradasi), 3 = Frame (bingkai bergradasi, tergambar di atas bingkai basah).
+--   * Spoilage Style Display (menu): 1 = Full Slot, 2 = Meter (menyusut, permukaan bergradasi), 3 = Frame (bingkai bergradasi, tergambar di atas bingkai basah).
 --   * Teks pojok kanan bawah: Off, Percent, atau Time (Simple 24d, 9.9d, 7m / Detailed 24.4d, 7m20s; tak ada data waktu = persen).
---     Text Shows: Always / <60%. Ukuran dan warna teks bisa diatur.
+--     Ukuran dan warna teks bisa diatur (Spoil Text Size, Spoil Text Color).
 --   * Meter hijau bawaan disembunyikan selama fitur aktif. Widget dibuat lazy per tile,
 --     digambar ulang hanya saat persen berubah. Tanpa OnUpdate/task baru.
 --   * Semua dibungkus pcall: kalau ada yang beda di versi game, fitur berhenti, game tidak crash.
@@ -9408,7 +9414,7 @@ local okcd, errcd = pcall(function()
     local POLL_FAST = 0.1                                     -- item dengan meter: lebih halus
     local MIN_SHOW = 0.1                                      -- teks disembunyikan di bawah ini
     local DEC_MAX = 10                                        -- cooldown sampai segini (detik) tampil desimal
-    local CDSTYLE = GMCD("CooldownStyle") or 1                -- 1 = putih transparan, 2 = biru (bawaan game)
+    local CDSTYLE = GMCD("CooldownStyle") or 1                -- 1 = putih transparan, 2 = biru (warna asli game, default menu), 3 = oranye
     local CD_SIZES = { 35, 41, 45 }                           -- Small, Normal, Large
     local CD_TXT = CD_SIZES[GMCD("CooldownTextSize") or 2] or 34
     local CD_COLONS = { 34, 38, 42 }                          -- ukuran teks m:ss (di atas 1 menit): Small, Normal, Large
@@ -9420,7 +9426,7 @@ local okcd, errcd = pcall(function()
     local function CdX(sz)
         return math.floor(sz * CD_XRATIO + 0.5)
     end
-    local CD_POS = GMCD("CooldownTextPos") or 1               -- 1 = tengah ikon (default), 2 = di bawah ikon
+    local CD_POS = GMCD("CooldownTextPos") or 1               -- 1 = tengah ikon, 2 = di bawah ikon (default menu), 3 = di atas ikon
     local MIN_END = 0.05                                      -- timer (b)/(c) dianggap selesai di bawah ini
     local SHIELD = { ruinshat = true }                        -- perisai dideteksi lewat tag forcefield
     local BONE = { armorskeleton = true }                     -- cooldown dari penurunan persen durability
@@ -10774,10 +10780,9 @@ local okcd, errcd = pcall(function()
         end
 
         if item ~= nil then
-            if not barmode then
-                self.cp_cdhid = true
-                HideDurability(self)
-            end
+            -- teks cooldown tampil: durability disembunyikan di semua mode (Points, Persen, dan Bar)
+            self.cp_cdhid = true
+            HideDurability(self)
             -- meter biru/hijau yang menyusut seiring timer
             if total ~= nil and total > 0 then
                 local mt = EnsureMeter(self, item)
@@ -10872,7 +10877,7 @@ local okcd, errcd = pcall(function()
         _SetPercentCd(self, percent, ...)
         local it = self.item
         local rr, rsh = nil, nil
-        if it ~= nil and displaymode ~= 2 and not self.dragging then
+        if it ~= nil and not self.dragging then
             local a, b, c, d = Remaining(it)
             rr, rsh = a, d
         end
