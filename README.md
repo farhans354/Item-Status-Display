@@ -155,7 +155,7 @@ Copyright (c) 2026 farhans354. All rights reserved.
 
 You may download and use this mod for personal use and read the source code to learn. Re-uploading or redistributing it (including to Steam Workshop or any other platform), publishing modified versions, or claiming it as your own is not allowed without written permission. See the [LICENSE](LICENSE.txt) file for details.
 
-Tested on Don't Starve Together Mobile (Android). iOS: not tested.
+Tested on Don't Starve Together Mobile (Android).
 
 ## Credits
 
